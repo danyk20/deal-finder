@@ -89,7 +89,11 @@ dependencies = [
 # from Facebook's embedded page data instead of the page layout.
 # >=0.4.5: opening the "Change location" dialog (a watch's city or radius) is retried once;
 # before, one slow dialog failed the whole Facebook search with "Locator.click: Timeout".
-facebook = ["facebook-marketplace-scraper>=0.4.5"]
+# >=0.4.6: a page load that times out or loses its connection is retried once, and a
+# listing page that still won't load comes back with a `detail_error` (the adapter skips
+# it) instead of failing the whole run with "Page.goto: Timeout 30000ms exceeded"; only
+# 3 failed listing pages in a row still stop the run.
+facebook = ["facebook-marketplace-scraper>=0.4.6"]
 dev = [
     "pytest>=8",
     "respx>=0.21",

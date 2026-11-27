@@ -56,6 +56,14 @@ def test_listing_from_api_item_no_listing_id():
     assert listing_from_api_item({"title": "x"}) is None
 
 
+def test_listing_from_api_item_skips_unloaded_page():
+    """0.4.6+: a listing whose page didn't load comes back with only its search-tile
+    fields plus `detail_error` -- too little for the AI checks."""
+    item = {**REAL_ITEM, "description": None, "images": [],
+            "detail_error": "Page.goto: Timeout 30000ms exceeded."}
+    assert listing_from_api_item(item) is None
+
+
 def test_listing_from_api_item_missing_title_falls_back():
     item = {**REAL_ITEM, "title": "", "description": ""}
     li = listing_from_api_item(item)

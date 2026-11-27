@@ -60,11 +60,19 @@ def _images(item: dict) -> list[str]:
 
 def listing_from_api_item(item: dict) -> Listing | None:
     """Map one facebook-marketplace-scraper item (search-tile or merged-detail shape)
-    to a Listing. Pure + fixture-testable without any network access."""
+    to a Listing. Pure + fixture-testable without any network access.
+
+    An item with a ``detail_error`` (0.4.6+: its page still didn't load after the
+    scraper's retry) is skipped: it has no description or photos, so the AI checks and
+    the year/mileage filter would run on its title alone. It isn't marked seen, so the
+    next run tries it again."""
     from ..browser import extract as ex  # local: only needed for the parse_* helpers
 
     ext_id = item.get("listing_id")
     if not ext_id:
+        return None
+    if item.get("detail_error"):
+        log.warning("Facebook listing %s could not be loaded: %s", ext_id, item["detail_error"])
         return None
 
     # Many real listings have no free-text title at all (confirmed by the package's own
