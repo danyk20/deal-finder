@@ -93,7 +93,10 @@ dependencies = [
 # listing page that still won't load comes back with a `detail_error` (the adapter skips
 # it) instead of failing the whole run with "Page.goto: Timeout 30000ms exceeded"; only
 # 3 failed listing pages in a row still stop the run.
-facebook = ["facebook-marketplace-scraper>=0.4.6"]
+# >=0.5.0: adds parallel detail visiting (scrape()'s detail_workers, one headless Chromium
+# each) and a per-run cache of a seller's other listings. Both are opt-in for this adapter:
+# it calls visit_all_listings() with the default workers=1, so its behaviour is unchanged.
+facebook = ["facebook-marketplace-scraper>=0.5.0"]
 dev = [
     "pytest>=8",
     "respx>=0.21",
