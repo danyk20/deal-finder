@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from pydantic import NaiveDatetime
 from sqlmodel import JSON, Column, Field, SQLModel, UniqueConstraint
 
 
@@ -55,9 +56,9 @@ class Watch(SQLModel, table=True):
     # True once the first (seeding) run has marked pre-existing listings as seen.
     seed_done: bool = False
 
-    created_at: datetime = Field(default_factory=utcnow)
-    updated_at: datetime = Field(default_factory=utcnow)
-    last_run_at: Optional[datetime] = None
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+    updated_at: NaiveDatetime = Field(default_factory=utcnow)
+    last_run_at: Optional[NaiveDatetime] = None
     last_run_status: Optional[str] = None
 
 
@@ -80,8 +81,8 @@ class SeenListing(SQLModel, table=True):
     # same car on another portal counts as seen too.
     car_key: str = ""
     notified: bool = False
-    first_seen_at: datetime = Field(default_factory=utcnow)
-    notified_at: Optional[datetime] = None
+    first_seen_at: NaiveDatetime = Field(default_factory=utcnow)
+    notified_at: Optional[NaiveDatetime] = None
 
 
 class NotificationLog(SQLModel, table=True):
@@ -97,7 +98,7 @@ class NotificationLog(SQLModel, table=True):
     num_matches: int = 0
     success: bool = False
     error: Optional[str] = None
-    sent_at: datetime = Field(default_factory=utcnow)
+    sent_at: NaiveDatetime = Field(default_factory=utcnow)
 
 
 class AppSetting(SQLModel, table=True):
