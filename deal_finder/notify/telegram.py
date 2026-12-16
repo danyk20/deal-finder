@@ -73,6 +73,10 @@ def _facts_line(listing: Listing) -> str:
     return " · ".join(bits)
 
 
+def _clip(text: str, limit: int = 200) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
 def _header(listing: Listing) -> str:
     """Title + facts + link -- the part that must NEVER be truncated, regardless of how
     the caption-length budget below plays out."""
@@ -80,6 +84,8 @@ def _header(listing: Listing) -> str:
     facts = _facts_line(listing)
     if facts:
         lines.append(_esc(facts))
+    if listing.not_checked:
+        lines.append(f"⚠ Non-negotiables not checked: {_esc(_clip(listing.not_checked))}")
     lines.append(f'<a href="{_esc(listing.url)}">Open listing</a>')
     return "\n".join(lines)
 

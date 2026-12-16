@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434/v1"
     ollama_model: str = "gemma4:12b"
     ollama_timeout: float = 120.0
+    # Room for a listing's whole scraper record plus 3 photos (a long one: ~4000 tokens). A
+    # prompt over it is an error, never cut; more needs more memory.
+    ollama_context_tokens: int = 8192
     ai_translate_to: str = "English"  # target language for the description translation step
     # AI requests a run sends at once; above 1 only does anything when Ollama itself runs
     # with OLLAMA_NUM_PARALLEL > 1. Measured on an M2 with gemma4:12b and Ollama allowed 3:

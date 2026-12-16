@@ -64,7 +64,8 @@ _RULES = (
     "and '<' means less than, or older/earlier than (e.g. '> M1': a newer chip than the "
     "M1; '< 5 kg': lighter than 5 kg). Products and versions newer than you know about "
     "exist (today is {today}): never answer FAIL because you don't recognize a name or "
-    "think it doesn't exist -- trust what the listing states."
+    "think it doesn't exist -- trust what the listing states. A requirement may say how to "
+    "treat missing information; then follow it, where the data says 'no information'."
 )
 
 # "never a FAIL": without it the model answered "FAIL: Not stated if RAM is more than
@@ -86,11 +87,8 @@ _PHOTO_SYSTEM = _RULES + (
     "'UNKNOWN' otherwise."
 )
 
-# Bounds the photo payload per listing -- high enough to cover a typical listing's full
-# gallery (damage/rust often only shows in the later close-up photos). Only downloaded,
-# a batch at a time, when the text alone can't decide.
-_MAX_IMAGES = 30
-# Photos per model call: live, 3 still left the text facts intact; 5 at once made the
+# Photos per model call (every photo is looked at, a batch at a time, until one settles it --
+# damage/rust often only shows in the later close-ups): live, 3 still left the text facts intact; 5 at once made the
 # model ignore a plainly stated "8 GB RAM" and answer PASS.
 _PHOTOS_PER_CALL = 3
 
@@ -118,17 +116,21 @@ def _image_data_uri(url: str) -> str | None:
     return f"data:{content_type};base64,{encoded}"
 
 
+class UnreadableAnswer(AiUnavailable):
+    """The model answered, but with no verdict in it: the server itself works."""
+
+
 def _verdict(raw: str) -> tuple[str, str]:
     """("PASS" | "FAIL" | "UNKNOWN", detail) from the model's answer, tolerating markdown
     ("**FAIL**: ...") and a lead-in sentence. Raises AiUnavailable if there's no verdict
-    in it at all -- an unreadable answer must not count as a PASS. A ">" is only dropped
+    in it at all (as UnreadableAnswer) -- an unreadable answer must not count as a PASS. A ">" is only dropped
     as a quote marker at the start of a line: "24GB RAM is not > 31 GB" keeps it."""
     text = re.sub(r"(?m)^\s*>\s?", "", re.sub(r"[*_`#]", "", raw or "")).strip()
     m = re.match(r"(PASS|FAIL|UNKNOWN)\b\s*:?\s*(.*)", text, re.IGNORECASE | re.DOTALL) or re.search(
         r"\b(FAIL|UNKNOWN|PASS)\b\s*:?\s*(.*)", text, re.IGNORECASE | re.DOTALL
     )
     if not m:
-        raise AiUnavailable(f"no PASS/FAIL/UNKNOWN in the model's answer: {raw!r}")
+        raise UnreadableAnswer(f"no PASS/FAIL/UNKNOWN in the model's answer: {raw!r}")
     return m.group(1).upper(), m.group(2).strip().splitlines()[0].strip() if m.group(2).strip() else ""
 
 
@@ -154,7 +156,13 @@ def _chat(client: OllamaClient, system: str, content) -> str:
 
 
 def _ask(client: OllamaClient, system: str, content) -> tuple[str, str]:
-    return _verdict(_chat(client, system, content))
+    """The verdict, asking once more if the first try fails (timeout, server error,
+    unreadable answer)."""
+    try:
+        return _verdict(_chat(client, system, content))
+    except AiUnavailable as exc:
+        log.info("non-negotiables check failed (%s); trying once more", exc)
+        return _verdict(_chat(client, system, content))
 
 
 class Requirement(NamedTuple):
@@ -162,6 +170,49 @@ class Requirement(NamedTuple):
 
     text: str
     use_photos: bool = True
+
+
+# Its own question, apart from judging the listing: asked both at once, the model answered
+# "FAIL: marketplace is tutti, not facebook marketplace" to "Only for facebook marketplace -
+# seller joined before 2026" (live, gemma4:12b, every time). Asked for the list of marketplaces
+# it got 20 of 20 wordings right ("ignore this for tutti", "Nur bei Facebook", none named,
+# ...); asked "does it apply to tutti?" it missed "Sellers on FB must have joined ...".
+_MARKETPLACES = ("facebook", "tutti", "ricardo", "autoscout24", "autolina", "autouncle")
+_SCOPE_SYSTEM = (
+    f"A buyer searches these second-hand marketplaces: {', '.join(_MARKETPLACES)}. You get one "
+    "of the buyer's requirements. Which marketplaces' listings does the buyer want it checked "
+    "for? A requirement that names no marketplace is for all of them. One that talks about a "
+    "marketplace's listings, sellers or accounts (e.g. 'sellers on X must ...', 'if it's from X "
+    "...', 'only X ...', 'ignore unless X') is only for that marketplace. One that excludes a "
+    "marketplace is for all the others. 'FB' means facebook. The requirement may be in any "
+    "language. Do not judge the requirement itself. Respond with exactly one line: ALL, or the "
+    "names of the marketplaces it is for, separated by commas."
+)
+# (model, requirement) -> the marketplaces it's for, None = all. Doesn't depend on the listing,
+# so it's asked once per app run rather than for every listing.
+_scopes: dict[tuple[str, str], frozenset[str] | None] = {}
+
+
+def applies_to(client: OllamaClient, requirement: str, marketplace: str) -> bool:
+    """Whether the buyer means this requirement for listings from ``marketplace``, as the
+    model understands its wording. An unreadable answer counts as yes (and isn't kept)."""
+    key = (getattr(client, "model", ""), requirement)
+    if key not in _scopes:
+        question = f'REQUIREMENT: "{requirement}"'
+        try:
+            answer = _chat(client, _SCOPE_SYSTEM, question)
+        except AiUnavailable as exc:
+            log.info("couldn't ask where a requirement applies (%s); trying once more", exc)
+            answer = _chat(client, _SCOPE_SYSTEM, question)
+        words = set(re.findall(r"\w+", (answer or "").lower()))
+        names = words & set(_MARKETPLACES)
+        if ("all" in words) == bool(names):  # neither, or both ("all except ricardo")
+            log.warning("can't tell which marketplaces %r is for: %r", requirement, answer)
+            return True
+        _scopes[key] = frozenset(names) or None
+        log.info("%r is for %s", requirement, ", ".join(sorted(names)) or "all marketplaces")
+    scope = _scopes[key]
+    return scope is None or marketplace in scope
 
 
 def requirement_lines(requirements: str) -> list[str]:
@@ -174,6 +225,9 @@ def check_non_negotiables(
 ) -> tuple[bool, str | None]:
     """Return (passes, reason). ``reason`` is only set when ``passes`` is False.
 
+    A requirement meant for other marketplaces only ("only for Facebook: ...", in any
+    wording) is skipped -- see applies_to.
+
     ``requirements``: one Requirement each, or a plain text with one per line (each may
     use photos). Every one is checked on its own, in order, and the first FAIL rejects
     the listing without checking the rest. All of them are judged from the text first;
@@ -182,12 +236,15 @@ def check_non_negotiables(
     another. One that may not use photos is settled by the text alone. A FAIL seen in the
     photos says which ones: "from photos 1–3: the box says 16 GB of memory".
 
-    Fails OPEN: if the requirements text is blank, or the AI call itself fails/errors
-    (model down, timeout, unreadable answer, ...), this returns ``(True, None)`` -- an AI
-    hiccup on this specific check must never silently hide a real match, matching this
-    app's "AI never blocks" principle everywhere else. (Logged, so it isn't silent.)
-    A requirement neither the text nor the photos settle gets the benefit of the doubt.
+    Fails OPEN: if an AI call fails twice (model down, timeout, unreadable answer, ...),
+    the listing still passes -- an AI hiccup must never silently hide a real match,
+    matching this app's "AI never blocks" principle everywhere else. But it isn't passed
+    off as checked either: ``listing.not_checked`` then says what went wrong, and is shown
+    with the match. After an unreadable answer the other requirements are still checked (and
+    can still reject it); a server that doesn't answer ends the check, as each further
+    request could wait out the whole timeout. A requirement neither the text nor the photos settle gets the benefit of the doubt.
     """
+    listing.not_checked = None
     if isinstance(requirements, str):
         requirements = [Requirement(line) for line in requirement_lines(requirements)]
     lines = [Requirement(text.strip(), use_photos) for text, use_photos in requirements if text.strip()]
@@ -200,7 +257,7 @@ def check_non_negotiables(
     # Photos download a batch at a time, in parallel, and the next batch downloads while
     # the model looks at the current one. Nothing is downloaded before the text step: it
     # settles most listings on its own. Downloaded photos are reused for the next line.
-    urls = listing.image_urls[:_MAX_IMAGES]
+    urls = listing.image_urls
     batches = [urls[start : start + _PHOTOS_PER_CALL] for start in range(0, len(urls), _PHOTOS_PER_CALL)]
     downloads = ThreadPoolExecutor(max_workers=_PHOTOS_PER_CALL, thread_name_prefix="photos")
     fetched: dict[int, list[Future]] = {}
@@ -213,10 +270,19 @@ def check_non_negotiables(
         first = i * _PHOTOS_PER_CALL + 1
         return [(first + k, uri) for k, f in enumerate(fetched[i]) if (uri := f.result())]
 
+    unread: list[str] = []  # requirements the model gave no readable answer to
+
     try:
         open_lines: list[tuple[str, str]] = []  # (requirement, what the text doesn't say)
         for requirement, use_photos in lines:
-            kind, detail = _ask(client, _TEXT_SYSTEM, facts(requirement))
+            if not applies_to(client, requirement, listing.marketplace):
+                continue
+            try:
+                kind, detail = _ask(client, _TEXT_SYSTEM, facts(requirement))
+            except UnreadableAnswer as exc:
+                log.warning("%r not checked for %s: %s", requirement, listing.url, exc)
+                unread.append(requirement)
+                continue
             if kind == "FAIL":
                 return False, detail or f"doesn't meet: {requirement}"
             if kind == "UNKNOWN" and use_photos:
@@ -233,7 +299,12 @@ def check_non_negotiables(
                 content = [{"type": "text", "text": facts(requirement) + unsettled}] + [
                     {"type": "image_url", "image_url": {"url": uri}} for _, uri in images
                 ]
-                kind, detail_from_photos = _ask(client, _PHOTO_SYSTEM, content)
+                try:
+                    kind, detail_from_photos = _ask(client, _PHOTO_SYSTEM, content)
+                except UnreadableAnswer as exc:
+                    log.warning("%r not checked for %s: %s", requirement, listing.url, exc)
+                    unread.append(requirement)
+                    break
                 if kind == "FAIL":
                     seen_in = _photo_numbers([number for number, _ in images])
                     why = detail_from_photos or f"doesn't meet: {requirement}"
@@ -242,9 +313,12 @@ def check_non_negotiables(
                     break
     except AiUnavailable as exc:
         log.warning("non-negotiables check skipped for %s (%s): %s", listing.url, listing.title, exc)
+        listing.not_checked = f"AI check failed: {exc}"
         return True, None
     finally:
         # Don't wait for a next batch nobody will look at.
         downloads.shutdown(wait=False, cancel_futures=True)
 
+    if unread:
+        listing.not_checked = "AI gave no clear answer for: " + "; ".join(unread)
     return True, None

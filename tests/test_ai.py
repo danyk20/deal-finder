@@ -416,7 +416,8 @@ def test_check_non_negotiables_skips_unfetchable_photo(monkeypatch):
     ],
 )
 def test_check_non_negotiables_reads_verdict_robustly(answer, expected):
-    assert check_non_negotiables(StubClient([answer]), _listing(), "more than 32 GB of RAM") == expected
+    # (the answer twice: an unreadable one is asked for once more)
+    assert check_non_negotiables(StubClient([answer, answer]), _listing(), "more than 32 GB of RAM") == expected
 
 
 def test_check_non_negotiables_asks_without_reasoning():
@@ -450,3 +451,75 @@ def test_enrich_uses_configured_target_language():
     assert en.translated_description == "Sehr gut."
     system_prompt = client.messages[0][0]["content"]
     assert "German" in system_prompt
+
+
+class FlakyClient(StubClient):
+    """Raises for a None response."""
+
+    def chat(self, messages, **kwargs):
+        answer = super().chat(messages, **kwargs)
+        if answer is None:
+            raise AiUnavailable("timed out")
+        return answer
+
+
+def test_check_non_negotiables_tries_once_more_after_an_error():
+    listing = _listing()
+    assert check_non_negotiables(FlakyClient([None, "FAIL: red"]), listing, "must be green") == (False, "red")
+    assert check_non_negotiables(FlakyClient([None, "PASS"]), listing, "must be green") == (True, None)
+    assert listing.not_checked is None
+
+
+def test_check_non_negotiables_marks_a_listing_it_could_not_check():
+    listing, client = _listing(), FlakyClient([None, None])
+    assert check_non_negotiables(client, listing, "must be green\nno rust") == (True, None)
+    assert client.calls == 2  # a server that doesn't answer isn't asked about the next line
+    assert listing.not_checked == "AI check failed: timed out"
+
+
+def test_check_non_negotiables_unreadable_answer_still_checks_the_other_lines():
+    listing = _listing()
+    assert check_non_negotiables(StubClient(["hm", "hm", "FAIL: rust"]), listing, "green\nno rust") == (False, "rust")
+    assert check_non_negotiables(StubClient(["hm", "hm", "PASS"]), listing, "green\nno rust") == (True, None)
+    assert listing.not_checked == "AI gave no clear answer for: green"
+
+
+def test_listing_as_key_value_text_has_the_whole_scraper_record():
+    listing = _listing_with_attributes()
+    listing.raw = {
+        "seller": {"city": "Lindau", "features": []}, "hadAccident": False, "doors": 5, "seats": 5, "vin": None,
+        "properties": [{"label": "Marke", "text": "TESLA"}], "images": ["https://x/1.jpg?w=2"],
+        "body": listing.description, "new_field": "kept",
+    }
+    lines = listing.as_key_value_text.splitlines()
+    assert lines[0] == "marketplace: demo"
+    for line in ("seller.city: Lindau", "hadAccident: False", "doors: 5", "seats: 5",
+                 "properties: label=Marke, text=TESLA", "new_field: kept"):
+        assert line in lines
+    assert not any(line.startswith(("vin", "images", "seller.features")) for line in lines)
+
+
+@pytest.mark.scope_question
+def test_requirement_for_another_marketplace_is_skipped_and_asked_about_once():
+    client = StubClient(["facebook, tutti", "ALL", "FAIL: rust"])
+    assert check_non_negotiables(client, _listing(), "only for facebook: old account\nno rust") == (False, "rust")
+    again = StubClient(["PASS"])  # both answers are remembered: only "no rust" is judged
+    assert check_non_negotiables(again, _listing(), "only for facebook: old account\nno rust") == (True, None)
+
+
+@pytest.mark.scope_question
+def test_requirement_for_this_marketplace_is_checked():
+    listing = Listing(marketplace="facebook", external_id="1", url="u", title="t")
+    assert check_non_negotiables(StubClient(["facebook", "FAIL: new"]), listing, "FB: old account") == (False, "new")
+
+
+@pytest.mark.scope_question
+def test_unclear_scope_still_checks_the_requirement():
+    assert check_non_negotiables(StubClient(["hm", "FAIL: rust"]), _listing(), "no rust") == (False, "rust")
+
+
+@pytest.mark.scope_question
+def test_scope_question_failing_marks_the_listing_not_checked():
+    listing = _listing()
+    assert check_non_negotiables(RaisingClient(), listing, "no rust") == (True, None)
+    assert listing.not_checked == "AI check failed: server down"

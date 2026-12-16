@@ -97,7 +97,9 @@ def non_negotiables_rejection_reason(
     DB-bound object off the pipeline's thread."""
     if not requirements or settings is None or not settings.ai_enabled:
         return None
-    client = ai_client or OllamaClient(settings.ollama_base_url, settings.ollama_model, settings.ollama_timeout)
+    client = ai_client or OllamaClient(
+        settings.ollama_base_url, settings.ollama_model, settings.ollama_timeout, settings.ollama_context_tokens
+    )
     ok, reason = check_non_negotiables(client, listing, requirements)
     return None if ok else f"doesn't meet non-negotiables: {reason}"
 

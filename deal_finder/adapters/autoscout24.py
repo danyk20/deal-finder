@@ -216,6 +216,7 @@ def listing_from_api_item(item: dict) -> Listing | None:
         posted_at=_posted_at(item.get("createdDate")),
         attributes=attrs,
         image_urls=_image_urls(item.get("images")),
+        raw=item,
     )
 
 

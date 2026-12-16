@@ -64,6 +64,7 @@ def listing_to_dict(li: Listing) -> dict[str, Any]:
         "mileage_km": li.attributes.get("mileage_km"),
         "posted_at": li.posted_at.isoformat() if li.posted_at else None,
         "via": li.via,
+        "not_checked": li.not_checked,
     }
 
 

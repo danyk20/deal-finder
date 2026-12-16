@@ -96,6 +96,12 @@ def listing_from_api_item(item: dict) -> Listing | None:
     if mileage is not None:
         attrs["mileage_km"] = mileage
 
+    # Whether Facebook showed who sells it matters on its own (a hidden or brand-new profile
+    # is a typical scam sign), so say so rather than leave the field out.
+    raw = dict(item)
+    for key in ("seller_name", "seller_joined"):
+        raw[key] = raw.get(key) or "no information"
+
     return Listing(
         marketplace="facebook",
         external_id=str(ext_id),
@@ -106,9 +112,10 @@ def listing_from_api_item(item: dict) -> Listing | None:
         price=price,
         currency=currency,
         location=item.get("location"),
-        posted_at=None,  # only a relative string ("vor 3 Tagen") is available; not parsed
+        posted_at=None,  # only a relative string ("vor 3 Tagen") is available: in ``raw``, for the AI
         attributes=attrs,
         image_urls=_images(item),
+        raw=raw,
     )
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -40,6 +41,32 @@ class MarketplaceQuery:
         return " ".join(self.terms).strip()
 
 
+# A photo, not a fact: photos reach the AI as pictures (``Listing.image_urls``).
+_IMAGE_REF_RE = re.compile(r"\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)", re.IGNORECASE)
+
+
+def _known(value: Any) -> bool:
+    """False for an empty field. ``False`` and ``0`` are facts ("had_accident: False")."""
+    return value not in (None, "", [], {}) and not (isinstance(value, str) and _IMAGE_REF_RE.search(value))
+
+
+def _flat(record: dict[str, Any], prefix: str = "") -> Iterable[tuple[str, str]]:
+    """Every known value of a nested scraper record as ("seller.city", "Lindau") pairs."""
+    for key, value in record.items():
+        if isinstance(value, dict):
+            yield from _flat(value, f"{prefix}{key}.")
+        elif isinstance(value, (list, tuple)):
+            parts = [
+                ", ".join(f"{k}={v}" for k, v in _flat(entry)) if isinstance(entry, dict) else str(entry)
+                for entry in value
+                if _known(entry)
+            ]
+            if text := "; ".join(p for p in parts if p):
+                yield f"{prefix}{key}", text
+        elif _known(value):
+            yield f"{prefix}{key}", str(value).strip()
+
+
 @dataclass
 class Listing:
     """A normalized marketplace result. All adapters map their raw data into this."""
@@ -63,6 +90,13 @@ class Listing:
     # Label of the aggregator a listing was found through, e.g. "AutoUncle" -- shown next
     # to its marketplace ("autoscout24 via AutoUncle").
     via: str | None = None
+    # The scraper's complete record. Adapters map what the app itself needs into the fields
+    # above; the AI also gets everything else in here (see as_key_value_text), so a field no
+    # adapter maps -- or one a scraper adds later -- is never lost.
+    raw: dict[str, Any] = field(default_factory=dict)
+    # Why the AI couldn't check (all of) the watch's non-negotiables; None = it could. Such
+    # a listing is kept, but shown as "not checked" (set by ai.dealbreakers).
+    not_checked: str | None = None
 
     def content_hash(self) -> str:
         """Stable short hash of the fields that matter for "did this listing change?"."""
@@ -75,10 +109,12 @@ class Listing:
 
     @property
     def as_key_value_text(self) -> str:
-        """Every known field flattened into ``key: value`` lines, so AI question-
-        answering can pull facts (year, mileage, fuel, price, location, ...) that live
-        in structured fields rather than the free-text description."""
+        """Every known field flattened into ``key: value`` lines, so the AI (questions and
+        non-negotiables) can use facts (year, mileage, fuel, seller, ...) that live in
+        structured fields rather than the free-text description. Includes the scraper's
+        whole record (``raw``), minus photo links and long texts already in here."""
         lines = [
+            f"marketplace: {self.marketplace}" + (f" (found through {self.via})" if self.via else ""),
             f"title: {self.title}",
             f"price: {self.price} {self.currency}" if self.price is not None else "price: not stated",
             f"location: {self.location or 'not stated'}",
@@ -87,7 +123,14 @@ class Listing:
         for key, value in (self.attributes or {}).items():
             if value not in (None, ""):
                 lines.append(f"{key}: {value}")
-        lines.append(f"description: {self.description or 'not stated'}")
+        description = f"description: {self.description or 'not stated'}"
+        shown = "\n".join([*lines, description])
+        for key, value in _flat(self.raw or {}):
+            # Only a long text is certainly a repeat; "5" may be the doors or the seats.
+            if f"{key}: {value}" in lines or (len(value) >= 30 and value in shown):
+                continue
+            lines.append(f"{key}: {value}")
+        lines.append(description)
         return "\n".join(lines)
 
 
@@ -172,8 +215,11 @@ class BaseAdapter:
         """For an aggregator: what to use for one of its listings, given ``original`` --
         the same ad, fetched from its own portal (None: no adapter here for that portal,
         or the fetch failed). That listing, marked as found via this one, with this one's
-        location where a single ad's data has none (AutoScout24's has a seller id only);
-        else this one, linking to the original ad."""
+        location where a single ad's data has none (AutoScout24's has a seller id only) and
+        this one's whole record next to its own; else this one, linking to the original ad."""
         if original is None:
             return dataclasses.replace(listing, url=listing.original_url or listing.url)
-        return dataclasses.replace(original, via=self.label, location=original.location or listing.location)
+        return dataclasses.replace(
+            original, via=self.label, location=original.location or listing.location,
+            raw={**original.raw, self.key: listing.raw},
+        )

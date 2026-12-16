@@ -123,3 +123,4 @@ include = ["deal_finder*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["scope_question: lets the AI's which-marketplace question through (see conftest)"]

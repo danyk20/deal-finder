@@ -122,7 +122,8 @@ def listing_from_api_node(node: dict) -> Listing | None:
         currency=node.get("currency") or "CHF",
         location=location,
         attributes=attrs,
-        image_urls=(node.get("images") or [])[:8],
+        image_urls=list(node.get("images") or []),
+        raw=node,
     )
 
 

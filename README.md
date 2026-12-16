@@ -101,7 +101,8 @@ Everything is configurable in the **Settings** page or via `.env` — see
 [.env.example](.env.example) for the annotated full list. The groups that matter most:
 
 - `DF_SMTP_*` — email notifications (for Gmail, use an App Password)
-- `DF_OLLAMA_*` — AI base URL, model (default `gemma4:12b`), and request timeout
+- `DF_OLLAMA_*` — AI base URL, model (default `gemma4:12b`), request timeout, and context size
+  (`DF_OLLAMA_CONTEXT_TOKENS`, default 8192: a listing too long for it is marked "not checked")
 - `DF_ADAPTER_*_ENABLED` — turn individual marketplaces on/off
 
 The Settings page also lets you pick the **translation target language** (a curated
@@ -116,8 +117,8 @@ out, just untranslated and without answers. The default `gemma4:12b` handles
 DE/FR/IT→English translation and listing Q&A well on an 8 GB Mac; pick a different
 target language (or model) via `DF_OLLAMA_MODEL`/**Settings**.
 
-Q&A answers are drawn from every scraped field (price, year, mileage, fuel, location,
-condition, …), not just the free-text description — many answers only exist in
+Q&A answers and the non-negotiables below use everything the scrapers return (price, year,
+mileage, fuel, location, condition, seller and when they joined, …), not just the free-text description — many answers only exist in
 structured data the marketplace exposes but never actually writes out in prose.
 
 **Non-negotiables**: each watch has a free-text "Non-negotiables" filter (watch form,
@@ -126,11 +127,12 @@ candidate listing against its full data *and* photos — e.g. "must be green" is
 from the pictures even if the description never mentions colour. Each line is judged on
 its own, and the first line a listing clearly fails rejects it without checking the rest.
 Every line is read against the text first; photos are only looked at for lines the text
-leaves open, and only when a photo could show the answer (never for e.g. "free
-supercharging"). A line nothing settles gets the benefit of the doubt. It runs last in
+leaves open, and only if its "Use photos" box is ticked. A line can be meant for some
+marketplaces only, in your own words ("only for Facebook: seller joined before 2026"): the
+AI works out which ones from your wording. A line nothing settles gets the benefit of the doubt. It runs last in
 the filter chain (after the free price/keyword/location checks), so it only costs AI
-calls on listings that already look like a real match, and it fails open (never hides a
-listing) if the AI check itself errors.
+calls on listings that already look like a real match. If the AI check itself errors, it is
+tried once more; after that the listing is kept (never hidden), marked "not checked".
 
 <details>
 <summary><strong>Choosing a model for your system RAM</strong> (recommendations as of July 2026)</summary>

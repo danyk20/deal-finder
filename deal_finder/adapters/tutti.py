@@ -86,7 +86,7 @@ def _images(node: dict) -> list[str]:
         thumb = (node.get("thumbnail") or {}).get("normalRendition") or {}
         if thumb.get("src"):
             out.append(thumb["src"])
-    return out[:8]
+    return out
 
 
 def _posted_at(node: dict) -> datetime | None:
@@ -178,6 +178,7 @@ def listing_from_api_node(node: dict) -> Listing | None:
         posted_at=_posted_at(node),
         attributes=attrs,
         image_urls=_images(node),
+        raw=node,
     )
 
 

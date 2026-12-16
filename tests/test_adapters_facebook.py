@@ -473,3 +473,14 @@ def test_failed_radius_change_is_not_retried_in_the_same_run(monkeypatch):
     account["radius"] = 250
     list(FacebookAdapter().search(MarketplaceQuery(category="car", terms=["Mac"], radius_km=30), Settings()))
     assert len(attempts) == 1 and len(searches) == 1
+
+
+def test_seller_reaches_the_ai():
+    text = listing_from_api_item({**REAL_ITEM, "seller_name": "Anna", "seller_joined": "Joined Facebook in 2015"}).as_key_value_text
+    assert "marketplace: facebook" in text
+    assert "seller_name: Anna" in text and "seller_joined: Joined Facebook in 2015" in text
+
+
+def test_missing_seller_is_stated():
+    text = listing_from_api_item({**REAL_ITEM, "seller_name": None, "seller_joined": None}).as_key_value_text
+    assert "seller_name: no information" in text and "seller_joined: no information" in text

@@ -16,6 +16,17 @@ def _no_ambient_secrets(monkeypatch):
     config.get_settings.cache_clear()
 
 
+@pytest.fixture(autouse=True)
+def _requirements_apply_everywhere(monkeypatch, request):
+    """Skip the AI's "which marketplaces is this requirement for?" question, so tests
+    script the verdicts only. Tests of that question itself are marked ``scope_question``."""
+    from deal_finder.ai import dealbreakers
+
+    monkeypatch.setattr(dealbreakers, "_scopes", {})
+    if "scope_question" not in request.keywords:
+        monkeypatch.setattr(dealbreakers, "applies_to", lambda client, requirement, marketplace: True)
+
+
 def _reset(monkeypatch, tmp_path, db_name: str):
     monkeypatch.setenv("DF_DATABASE_URL", f"sqlite:///{tmp_path / db_name}")
     monkeypatch.setenv("DF_AI_ENABLED", "false")

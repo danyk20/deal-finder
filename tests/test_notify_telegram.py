@@ -196,3 +196,10 @@ def test_send_telegram_match_no_photo_sends_message_directly(monkeypatch):
     send_telegram_match(settings, "12345", _match(with_photo=False))
     assert len(calls) == 1
     assert "sendMessage" in calls[0][0]
+
+
+def test_not_checked_is_shown_with_the_match():
+    match = _match()
+    assert "not checked" not in render_telegram_message(match)[0]
+    match.listing.not_checked = "AI check failed: timed out"
+    assert "Non-negotiables not checked: AI check failed: timed out" in render_telegram_message(match)[0]

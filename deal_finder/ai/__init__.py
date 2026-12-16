@@ -41,7 +41,7 @@ def enrich_listing(
     if not settings.ai_enabled:
         return Enrichment(note="AI disabled in settings")
     client = client or OllamaClient(
-        settings.ollama_base_url, settings.ollama_model, settings.ollama_timeout
+        settings.ollama_base_url, settings.ollama_model, settings.ollama_timeout, settings.ollama_context_tokens
     )
     try:
         if on_progress:

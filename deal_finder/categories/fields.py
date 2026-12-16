@@ -58,8 +58,9 @@ KEYWORD_AND_AI_FIELDS = [
             "\"Use photos\", a box the text doesn't settle is then checked against the "
             "listing's photos, 3 per AI call (~10-40 s each), until one call settles it -- "
             "e.g. the colour, visible damage, or specs printed on the box; a listing "
-            "rejected that way says which photos showed it. Leave every box empty to "
-            "disable. Costs about one AI call per box for each listing that already "
+            "rejected that way says which photos showed it. A box can be meant for some "
+            "marketplaces only: just say so in your own words (\"only for Facebook: ...\"). "
+            "Leave every box empty to disable. Costs about one AI call per box for each listing that already "
             "passed every other filter."
         ),
     ),

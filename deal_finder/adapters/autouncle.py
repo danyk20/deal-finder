@@ -187,6 +187,8 @@ def listing_from_api_item(item: dict) -> Listing | None:
         attributes=_build_attributes(item),
         image_urls=list(images),
         original_url=item.get("sourceUrl") or None,
+        # Everything but the tracked click-out link (see _SKIP_KEYS).
+        raw={k: v for k, v in item.items() if k != "sourceRedirectUrl"},
     )
 
 

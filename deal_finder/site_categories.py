@@ -177,7 +177,9 @@ def resolve(
             changed = True
 
     if stale and settings.ai_enabled:
-        client = ai_client or OllamaClient(settings.ollama_base_url, settings.ollama_model, settings.ollama_timeout)
+        client = ai_client or OllamaClient(
+            settings.ollama_base_url, settings.ollama_model, settings.ollama_timeout, settings.ollama_context_tokens
+        )
         for adapter in (a for a in adapters if a.key in stale):
             if on_status:
                 on_status(f"Choosing the {adapter.label} category…")

@@ -168,6 +168,7 @@ def listing_from_api_item(item: dict) -> Listing | None:
         location=(item.get("location") or None),
         attributes=_build_attributes(item),
         image_urls=list(item.get("images") or ([item["imageUrl"]] if item.get("imageUrl") else [])),
+        raw=item,
     )
 
 
