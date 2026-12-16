@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "started_at": "2026-12-16T13:49:07",
+    "finished": true,
+    "sites": [
+      "ricardo"
+    ],
+    "queries": [
+      "Dyson V11",
+      "Herman Miller Aeron",
+      "Brompton",
+      "Thule Chariot",
+      "Sony WH-1000XM4"
+    ],
+    "max_items": 5,
+    "package_versions": {
+      "facebook-marketplace-scraper": "0.5.1",
+      "ricardo-scraper": "0.3.1",
+      "tutti-scraper": "0.3.3"
+    },
+    "facebook_detail_workers": 8,
+    "python": "3.13.0",
+    "category": "general",
+    "location": null,
+    "radius_km": null,
+    "finished_at": "2026-12-16T13:52:35"
+  },
+  "records": [
+    {
+      "site": "ricardo",
+      "query": "Dyson V11",
+      "seconds": 47.004,
+      "listings": 5,
+      "seconds_per_listing": 9.401,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Dyson V11?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Herman Miller Aeron",
+      "seconds": 37.529,
+      "listings": 5,
+      "seconds_per_listing": 7.506,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/herman-miller-aeron-classic-sehr-guter-zustand-1337909490/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Brompton",
+      "seconds": 33.273,
+      "listings": 5,
+      "seconds_per_listing": 6.655,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Brompton?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Thule Chariot",
+      "seconds": 41.349,
+      "listings": 5,
+      "seconds_per_listing": 8.27,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Thule Chariot?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Sony WH-1000XM4",
+      "seconds": 27.952,
+      "listings": 5,
+      "seconds_per_listing": 5.59,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Sony WH-1000XM4?page=1 -- waiting up to 60s for it to clear"
+      ]
+    }
+  ]
+}

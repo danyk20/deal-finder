@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "started_at": "2026-12-16T11:59:01",
+    "finished": true,
+    "sites": [
+      "facebook",
+      "ricardo",
+      "tutti"
+    ],
+    "queries": [
+      "Dyson V11",
+      "Herman Miller Aeron",
+      "Brompton",
+      "Thule Chariot",
+      "Sony WH-1000XM4"
+    ],
+    "max_items": 5,
+    "package_versions": {
+      "facebook-marketplace-scraper": "0.5.1",
+      "ricardo-scraper": "0.2.4",
+      "tutti-scraper": "0.3.3"
+    },
+    "facebook_detail_workers": 8,
+    "python": "3.13.0",
+    "category": "general",
+    "location": null,
+    "radius_km": null,
+    "finished_at": "2026-12-16T12:06:02"
+  },
+  "records": [
+    {
+      "site": "facebook",
+      "query": "Dyson V11",
+      "seconds": 27.196,
+      "listings": 5,
+      "seconds_per_listing": 5.439,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Dyson V11",
+      "seconds": 48.95,
+      "listings": 5,
+      "seconds_per_listing": 9.79,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "tutti",
+      "query": "Dyson V11",
+      "seconds": 4.618,
+      "listings": 5,
+      "seconds_per_listing": 0.924,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Herman Miller Aeron",
+      "seconds": 41.639,
+      "listings": 5,
+      "seconds_per_listing": 8.328,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "tutti",
+      "query": "Herman Miller Aeron",
+      "seconds": 4.565,
+      "listings": 5,
+      "seconds_per_listing": 0.913,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Herman Miller Aeron",
+      "seconds": 15.31,
+      "listings": 5,
+      "seconds_per_listing": 3.062,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "tutti",
+      "query": "Brompton",
+      "seconds": 4.549,
+      "listings": 5,
+      "seconds_per_listing": 0.91,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Brompton",
+      "seconds": 15.339,
+      "listings": 5,
+      "seconds_per_listing": 3.068,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "fb_scraper.scraper: listing 1111181754839429: page data has no seller_name",
+        "fb_scraper.scraper: 1 of 5 listings had suspicious values - see the warnings above"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Brompton",
+      "seconds": 41.798,
+      "listings": 5,
+      "seconds_per_listing": 8.36,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Thule Chariot",
+      "seconds": 27.074,
+      "listings": 5,
+      "seconds_per_listing": 5.415,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Thule Chariot",
+      "seconds": 41.551,
+      "listings": 5,
+      "seconds_per_listing": 8.31,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "tutti",
+      "query": "Thule Chariot",
+      "seconds": 4.608,
+      "listings": 5,
+      "seconds_per_listing": 0.922,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Sony WH-1000XM4",
+      "seconds": 51.029,
+      "listings": 5,
+      "seconds_per_listing": 10.206,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "tutti",
+      "query": "Sony WH-1000XM4",
+      "seconds": 4.515,
+      "listings": 5,
+      "seconds_per_listing": 0.903,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Sony WH-1000XM4",
+      "seconds": 18.197,
+      "listings": 5,
+      "seconds_per_listing": 3.639,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    }
+  ]
+}

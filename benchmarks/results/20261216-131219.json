@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "started_at": "2026-12-16T13:12:19",
+    "finished": false,
+    "sites": [
+      "ricardo"
+    ],
+    "queries": [
+      "Dyson V11",
+      "Herman Miller Aeron",
+      "Brompton",
+      "Thule Chariot",
+      "Sony WH-1000XM4"
+    ],
+    "max_items": 5,
+    "package_versions": {
+      "facebook-marketplace-scraper": "0.5.1",
+      "ricardo-scraper": "0.3.0",
+      "tutti-scraper": "0.3.3"
+    },
+    "facebook_detail_workers": 8,
+    "python": "3.13.0",
+    "category": "general",
+    "location": null,
+    "radius_km": null
+  },
+  "records": [
+    {
+      "site": "ricardo",
+      "query": "Dyson V11",
+      "seconds": 23.002,
+      "listings": 5,
+      "seconds_per_listing": 4.6,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Herman Miller Aeron",
+      "seconds": 19.272,
+      "listings": 5,
+      "seconds_per_listing": 3.854,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Brompton",
+      "seconds": 68.997,
+      "listings": 5,
+      "seconds_per_listing": 13.799,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    }
+  ]
+}
