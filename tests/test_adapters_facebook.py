@@ -204,6 +204,7 @@ def test_search_caps_detail_fetch(monkeypatch):
 
     def fake_visit_all(page, listings, **kwargs):
         seen["n"] = len(listings)
+        seen["workers"] = kwargs.get("workers")
         return listings
 
     import fb_scraper.browser as fb_browser
@@ -218,6 +219,7 @@ def test_search_caps_detail_fetch(monkeypatch):
 
     list(FacebookAdapter().search(_query()))
     assert seen["n"] == 5
+    assert seen["workers"] == 1  # one listing at a time, not the scraper's one per CPU thread
 
 
 def test_search_passes_credentials(monkeypatch):

@@ -39,6 +39,10 @@ from .base import AdapterError, BaseAdapter, Listing, MarketplaceQuery
 
 log = logging.getLogger("deal_finder.adapters.facebook")
 
+# Listing pages opened at once. The scraper's own default (0.5.1+) is one per CPU thread;
+# one at a time is slower but puts less load on the user's account (ban risk).
+DETAIL_WORKERS = 1
+
 # Facebook location id per (city, country), looked up once per app run: the lookup types the
 # name into Marketplace's location dialog (a page load, a 2.5s settle, typing), and a city's
 # id doesn't change.
@@ -232,7 +236,9 @@ class FacebookAdapter(BaseAdapter):
                     # fetch_seller_listings (0.3.0+, on by default) clicks into each seller's
                     # "other listings" dialog -- extra navigation per listing (slower, more ban
                     # risk) for seller_listing_* fields we don't use.
-                    detailed = visit_all_listings(page, capped, verbose=False, fetch_seller_listings=False)
+                    detailed = visit_all_listings(
+                        page, capped, verbose=False, fetch_seller_listings=False, workers=DETAIL_WORKERS
+                    )
                 finally:
                     page.close()
         except CityNotFoundError as exc:

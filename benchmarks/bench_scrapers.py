@@ -190,7 +190,7 @@ def main() -> None:
     preflight()
 
     from deal_finder.config import Settings
-    import fb_scraper.scraper as fb_scraper_module
+    from deal_finder.adapters.facebook import DETAIL_WORKERS
 
     settings = Settings(browser_max_items_per_run=args.max_items, facebook_email="", facebook_password="")
     capture = _WarningCapture()
@@ -208,7 +208,7 @@ def main() -> None:
         "queries": queries,
         "max_items": args.max_items,
         "package_versions": _versions(),
-        "facebook_detail_workers": fb_scraper_module.DEFAULT_DETAIL_WORKERS,
+        "facebook_detail_workers": DETAIL_WORKERS,
         "python": sys.version.split()[0],
         "category": "general",
         "location": None,

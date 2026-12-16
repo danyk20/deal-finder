@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "started_at": "2026-12-16T16:23:50",
+    "finished": true,
+    "sites": [
+      "ricardo"
+    ],
+    "queries": [
+      "Dyson V11",
+      "Herman Miller Aeron",
+      "Brompton",
+      "Thule Chariot",
+      "Sony WH-1000XM4"
+    ],
+    "max_items": 5,
+    "package_versions": {
+      "facebook-marketplace-scraper": "0.5.2",
+      "ricardo-scraper": "0.5.0",
+      "tutti-scraper": "0.3.3"
+    },
+    "facebook_detail_workers": 1,
+    "python": "3.13.0",
+    "category": "general",
+    "location": null,
+    "radius_km": null,
+    "finished_at": "2026-12-16T16:26:17"
+  },
+  "records": [
+    {
+      "site": "ricardo",
+      "query": "Dyson V11",
+      "seconds": 22.48,
+      "listings": 5,
+      "seconds_per_listing": 4.496,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/dyson-laser-softwalze-fluffy-optic-fuer-v11-v15-neuwertig-1338054756/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Herman Miller Aeron",
+      "seconds": 49.29,
+      "listings": 5,
+      "seconds_per_listing": 9.858,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Herman Miller Aeron?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Brompton",
+      "seconds": 17.45,
+      "listings": 5,
+      "seconds_per_listing": 3.49,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Brompton?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Thule Chariot",
+      "seconds": 18.332,
+      "listings": 5,
+      "seconds_per_listing": 3.666,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Thule Chariot?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Sony WH-1000XM4",
+      "seconds": 18.905,
+      "listings": 5,
+      "seconds_per_listing": 3.781,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Sony WH-1000XM4?page=1 -- waiting up to 60s for it to clear"
+      ]
+    }
+  ]
+}

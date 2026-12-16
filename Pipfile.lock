@@ -1524,11 +1524,11 @@
         },
         "ricardo-scraper": {
             "hashes": [
-                "sha256:893d3f535f136c07ced2c80e8b587fa538ff1c60f1751437d5776704366929c5",
-                "sha256:c6dd83e7de3ed525d99b1773cd19f0249636fd16b9ddd7353165ef5bcae38e79"
+                "sha256:714794b6f12224b6bf9a362fb764bc0ef5ab4afdfe2fb42f74846574536b052c",
+                "sha256:b9002ebda914e3e941977ee6f39f2d7130d7c8b5b726279485d43962b3226f01"
             ],
             "markers": "python_version >= '3.11'",
-            "version": "==0.4.0"
+            "version": "==0.5.0"
         },
         "screeninfo": {
             "hashes": [

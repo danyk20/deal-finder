@@ -43,7 +43,9 @@ dependencies = [
     # which Cloudflare challenged until repeated searches stalled for minutes.
     # >=0.4.0: reads a page once its HTML is parsed instead of after the full load plus 2 s,
     # and slows itself down when Cloudflare's challenges get slow.
-    "ricardo-scraper>=0.4.0",
+    # >=0.5.0: a fresh browser after every 100 pages. Its new default of no pause between
+    # pages doesn't apply here: the adapter passes its own delay.
+    "ricardo-scraper>=0.5.0",
     # Autolina.ch: parses the site's server-rendered HTML directly (autolina.ch) via the
     # autolina-scraper package — mirrors autoscout24-scraper's design/signatures, but no
     # public JSON API is involved; plain requests, no browser needed for this adapter.
@@ -104,8 +106,9 @@ dependencies = [
 # it) instead of failing the whole run with "Page.goto: Timeout 30000ms exceeded"; only
 # 3 failed listing pages in a row still stop the run.
 # >=0.5.0: adds parallel detail visiting (scrape()'s detail_workers, one headless Chromium
-# each) and a per-run cache of a seller's other listings. Both are opt-in for this adapter:
-# it calls visit_all_listings() with the default workers=1, so its behaviour is unchanged.
+# each) and a per-run cache of a seller's other listings. Since 0.5.1 visit_all_listings()
+# defaults to one worker per CPU thread, so the adapter passes workers=1: one listing at a
+# time, to keep the load on the Facebook account low.
 # >=0.5.2: faster searches and listing pages (fewer fixed waits, browser cache kept), and a
 # listing without a description no longer gets unrelated page text as one.
 facebook = ["facebook-marketplace-scraper>=0.5.2"]
