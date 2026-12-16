@@ -46,6 +46,10 @@ dependencies = [
     # mean "the newest N" (results sorted newest-first by carId descending) rather than
     # an arbitrary site-returned order.
     "autolina-scraper>=0.3.1",
+    # selectolax 1.0 removed the Modest HTML parser backend that autolina-scraper imports
+    # (ImportError at import time), and autolina-scraper 0.3.1 is still the latest release,
+    # so keep selectolax below 1.0 until autolina-scraper switches to the lexbor backend.
+    "selectolax>=0.4.13,<1",
     # AutoUncle.ch: parses schema.org JSON-LD (unfiltered search) plus a filtered-search
     # RSC/GraphQL path via the autouncle-scraper package -- no browser needed. AutoUncle
     # declares CC BY 4.0 only on its search pages' model-level price-trend data now, not on
