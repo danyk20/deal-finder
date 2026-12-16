@@ -41,7 +41,9 @@ dependencies = [
     # __NEXT_DATA__ blob they came from), and a Cloudflare block fails the search with a clear
     # error instead of looking like no results. Not 0.3.0: it ran one browser per CPU core,
     # which Cloudflare challenged until repeated searches stalled for minutes.
-    "ricardo-scraper>=0.3.1",
+    # >=0.4.0: reads a page once its HTML is parsed instead of after the full load plus 2 s,
+    # and slows itself down when Cloudflare's challenges get slow.
+    "ricardo-scraper>=0.4.0",
     # Autolina.ch: parses the site's server-rendered HTML directly (autolina.ch) via the
     # autolina-scraper package — mirrors autoscout24-scraper's design/signatures, but no
     # public JSON API is involved; plain requests, no browser needed for this adapter.
@@ -104,7 +106,9 @@ dependencies = [
 # >=0.5.0: adds parallel detail visiting (scrape()'s detail_workers, one headless Chromium
 # each) and a per-run cache of a seller's other listings. Both are opt-in for this adapter:
 # it calls visit_all_listings() with the default workers=1, so its behaviour is unchanged.
-facebook = ["facebook-marketplace-scraper>=0.5.0"]
+# >=0.5.2: faster searches and listing pages (fewer fixed waits, browser cache kept), and a
+# listing without a description no longer gets unrelated page text as one.
+facebook = ["facebook-marketplace-scraper>=0.5.2"]
 dev = [
     "pytest>=8",
     "respx>=0.21",

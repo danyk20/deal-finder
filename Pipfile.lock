@@ -353,12 +353,12 @@
         },
         "facebook-marketplace-scraper": {
             "hashes": [
-                "sha256:c2d36f3bf006f71cba06a04058fd5f7b5e519ae74cf54732ca7676c8c1a706b4",
-                "sha256:d07c32047b127d1a9dfe54310cbdb7630b5f6bddf86729e84e25016d8fdcac40"
+                "sha256:0564202d9f309555d5ea4aed86e22d7c7de6ee55b09ed10ed58e8edefa030f2f",
+                "sha256:ef0b1c763a430161d2c7d48a3ca0ad0f3b488d17f339d7d4500a4667667ec231"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.13'",
-            "version": "==0.5.1"
+            "version": "==0.5.2"
         },
         "fastapi": {
             "hashes": [
@@ -1524,11 +1524,11 @@
         },
         "ricardo-scraper": {
             "hashes": [
-                "sha256:dfd7fef693b0a23256d2b037b7648ff052ff9fe3323c3f155144ad6e9b5b3055",
-                "sha256:e184f0cdc98572f5e6b714115f47c0fda3a405f88beb941b1deb0a20a2c26171"
+                "sha256:893d3f535f136c07ced2c80e8b587fa538ff1c60f1751437d5776704366929c5",
+                "sha256:c6dd83e7de3ed525d99b1773cd19f0249636fd16b9ddd7353165ef5bcae38e79"
             ],
             "markers": "python_version >= '3.11'",
-            "version": "==0.3.1"
+            "version": "==0.4.0"
         },
         "screeninfo": {
             "hashes": [

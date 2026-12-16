@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "started_at": "2026-12-16T14:35:49",
+    "finished": true,
+    "sites": [
+      "facebook",
+      "ricardo",
+      "tutti"
+    ],
+    "queries": [
+      "Dyson V11",
+      "Herman Miller Aeron",
+      "Brompton",
+      "Thule Chariot",
+      "Sony WH-1000XM4"
+    ],
+    "max_items": 5,
+    "package_versions": {
+      "facebook-marketplace-scraper": "0.5.2",
+      "ricardo-scraper": "0.3.1",
+      "tutti-scraper": "0.3.3"
+    },
+    "facebook_detail_workers": 8,
+    "python": "3.13.0",
+    "category": "general",
+    "location": null,
+    "radius_km": null,
+    "finished_at": "2026-12-16T14:41:21"
+  },
+  "records": [
+    {
+      "site": "facebook",
+      "query": "Dyson V11",
+      "seconds": 16.941,
+      "listings": 5,
+      "seconds_per_listing": 3.388,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Dyson V11",
+      "seconds": 38.682,
+      "listings": 5,
+      "seconds_per_listing": 7.736,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Dyson V11?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "tutti",
+      "query": "Dyson V11",
+      "seconds": 4.531,
+      "listings": 5,
+      "seconds_per_listing": 0.906,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Herman Miller Aeron",
+      "seconds": 28.84,
+      "listings": 5,
+      "seconds_per_listing": 5.768,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/herman-miller-aeron-classic-sehr-guter-zustand-1337909490/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "tutti",
+      "query": "Herman Miller Aeron",
+      "seconds": 4.493,
+      "listings": 5,
+      "seconds_per_listing": 0.899,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Herman Miller Aeron",
+      "seconds": 10.655,
+      "listings": 5,
+      "seconds_per_listing": 2.131,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "tutti",
+      "query": "Brompton",
+      "seconds": 4.533,
+      "listings": 5,
+      "seconds_per_listing": 0.907,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Brompton",
+      "seconds": 9.914,
+      "listings": 5,
+      "seconds_per_listing": 1.983,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "fb_scraper.scraper: listing 1111181754839429: page data has no seller_name",
+        "fb_scraper.scraper: 1 of 5 listings had suspicious values - see the warnings above"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Brompton",
+      "seconds": 38.168,
+      "listings": 5,
+      "seconds_per_listing": 7.634,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/brompton-54t-ritzel-vorne-1327731774/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "facebook",
+      "query": "Thule Chariot",
+      "seconds": 14.94,
+      "listings": 5,
+      "seconds_per_listing": 2.988,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Thule Chariot",
+      "seconds": 41.531,
+      "listings": 5,
+      "seconds_per_listing": 8.306,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/thule-chariot-sport-1-mit-joggerset-1338603116/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "tutti",
+      "query": "Thule Chariot",
+      "seconds": 4.573,
+      "listings": 5,
+      "seconds_per_listing": 0.915,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "ricardo",
+      "query": "Sony WH-1000XM4",
+      "seconds": 27.212,
+      "listings": 5,
+      "seconds_per_listing": 5.442,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Sony WH-1000XM4?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "tutti",
+      "query": "Sony WH-1000XM4",
+      "seconds": 4.463,
+      "listings": 5,
+      "seconds_per_listing": 0.893,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    },
+    {
+      "site": "facebook",
+      "query": "Sony WH-1000XM4",
+      "seconds": 12.09,
+      "listings": 5,
+      "seconds_per_listing": 2.418,
+      "status": "ok",
+      "error": null,
+      "warnings": []
+    }
+  ]
+}

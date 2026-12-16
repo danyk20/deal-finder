@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "started_at": "2026-12-16T14:49:47",
+    "finished": true,
+    "sites": [
+      "ricardo"
+    ],
+    "queries": [
+      "Dyson V11",
+      "Herman Miller Aeron",
+      "Brompton",
+      "Thule Chariot",
+      "Sony WH-1000XM4"
+    ],
+    "max_items": 5,
+    "package_versions": {
+      "facebook-marketplace-scraper": "0.5.2",
+      "ricardo-scraper": "0.4.0",
+      "tutti-scraper": "0.3.3"
+    },
+    "facebook_detail_workers": 8,
+    "python": "3.13.0",
+    "category": "general",
+    "location": null,
+    "radius_km": null,
+    "finished_at": "2026-12-16T14:52:45"
+  },
+  "records": [
+    {
+      "site": "ricardo",
+      "query": "Dyson V11",
+      "seconds": 52.22,
+      "listings": 5,
+      "seconds_per_listing": 10.444,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/dyson-v11-akkustaubsauger-inkl-zubehoer-und-ladegeraet-1338105914/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Herman Miller Aeron",
+      "seconds": 18.493,
+      "listings": 5,
+      "seconds_per_listing": 3.699,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Herman Miller Aeron?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Brompton",
+      "seconds": 18.47,
+      "listings": 5,
+      "seconds_per_listing": 3.694,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 403) on https://www.ricardo.ch/de/s/Brompton?page=1 -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Thule Chariot",
+      "seconds": 18.433,
+      "listings": 5,
+      "seconds_per_listing": 3.687,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/thule-chariot-sport-1-mit-joggerset-1338603116/ -- waiting up to 60s for it to clear"
+      ]
+    },
+    {
+      "site": "ricardo",
+      "query": "Sony WH-1000XM4",
+      "seconds": 49.997,
+      "listings": 5,
+      "seconds_per_listing": 9.999,
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "ricardo_scraper:   Cloudflare challenge (HTTP 429) on https://www.ricardo.ch/de/a/sony-wh-1000xm4-1338310982/ -- waiting up to 60s for it to clear"
+      ]
+    }
+  ]
+}
