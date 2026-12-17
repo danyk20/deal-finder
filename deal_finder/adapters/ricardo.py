@@ -93,7 +93,7 @@ def _build_attributes(node: dict, text_blob: str) -> dict[str, Any]:
 # Parts of the record that aren't about the item: Ricardo's whole category menu, and second
 # copies of the photo links, description (as HTML) and ``attributes``. With them a listing
 # was ~10000 tokens, over the AI's limit, instead of ~1000 (live, ricardo-scraper 0.5.0).
-_PAGE_CLUTTER = {"images", "article_images", "article_rootCategories", "article_seoMeta"}
+_PAGE_CLUTTER = {"images", "article_images", "article_rootCategories"}
 
 
 def _listing_facts(node: dict) -> dict[str, Any]:
@@ -107,6 +107,10 @@ def _listing_facts(node: dict) -> dict[str, Any]:
         facts["article_description"] = without(facts.get("article_description"), "html")
     if node.get("attributes"):
         facts["article_productType"] = without(facts.get("article_productType"), "attributes")
+    # Of the search engine texts only the summary says something: an auction's starting price.
+    seo = facts.pop("article_seoMeta", None)
+    if isinstance(seo, dict) and seo.get("metaDescription"):
+        facts["summary"] = seo["metaDescription"]
     category = facts.get("article_category")
     if isinstance(category, dict):  # its parent lists every sibling category
         facts["article_category"] = {**category, "parent": without(category.get("parent"), "children")}

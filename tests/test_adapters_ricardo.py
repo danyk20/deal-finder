@@ -255,10 +255,12 @@ def test_ai_gets_the_listings_facts_without_ricardos_page_clutter():
         "article_category": {"name": "PCs", "parent": {"name": "Computer", "children": menu}},
         "article_description": {"html": "<p>8 GB RAM</p>"}, "article_images": [{"url": "https://img/1"}],
         "article_productType": {"key": "pc", "attributes": [{"key": "pc_brand"}]}, "article_new": "kept",
+        "article_seoMeta": {"metaDescription": "Startpreis: CHF 1 | Zustand: Gebraucht", "metaRobots": "index, follow"},
     }).as_key_value_text
     for fact in ("seller_rating_score: 98.1", "attributes.pc_brand: Apple", "article_createTime: 2026-12-12",
                  "article_category.name: PCs", "article_category.parent.name: Computer",
-                 "article_productType.key: pc", "article_new: kept"):
+                 "article_productType.key: pc", "article_new: kept",
+                 "summary: Startpreis: CHF 1"):
         assert fact in text
-    for clutter in ("Category 7", "<p>", "https://img"):
+    for clutter in ("Category 7", "<p>", "https://img", "index, follow"):
         assert clutter not in text
