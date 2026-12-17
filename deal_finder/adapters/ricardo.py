@@ -90,6 +90,29 @@ def _build_attributes(node: dict, text_blob: str) -> dict[str, Any]:
     return attrs
 
 
+# Parts of the record that aren't about the item: Ricardo's whole category menu, and second
+# copies of the photo links, description (as HTML) and ``attributes``. With them a listing
+# was ~10000 tokens, over the AI's limit, instead of ~1000 (live, ricardo-scraper 0.5.0).
+_PAGE_CLUTTER = {"images", "article_images", "article_rootCategories", "article_seoMeta"}
+
+
+def _listing_facts(node: dict) -> dict[str, Any]:
+    """The scraper's record for the AI (``Listing.raw``): everything but _PAGE_CLUTTER."""
+    facts = {k: v for k, v in node.items() if k not in _PAGE_CLUTTER}
+
+    def without(record: Any, key: str) -> Any:
+        return {k: v for k, v in record.items() if k != key} if isinstance(record, dict) else record
+
+    if node.get("description"):
+        facts["article_description"] = without(facts.get("article_description"), "html")
+    if node.get("attributes"):
+        facts["article_productType"] = without(facts.get("article_productType"), "attributes")
+    category = facts.get("article_category")
+    if isinstance(category, dict):  # its parent lists every sibling category
+        facts["article_category"] = {**category, "parent": without(category.get("parent"), "children")}
+    return facts
+
+
 def listing_from_api_node(node: dict) -> Listing | None:
     """Map one ricardo-scraper listing record to a Listing. Pure + fixture-testable
     without any network access.
@@ -123,7 +146,7 @@ def listing_from_api_node(node: dict) -> Listing | None:
         location=location,
         attributes=attrs,
         image_urls=list(node.get("images") or []),
-        raw=node,
+        raw=_listing_facts(node),
     )
 
 

@@ -244,3 +244,21 @@ def test_search_uses_ai_picked_category_when_scraper_has_list(monkeypatch, picke
     q.site_categories = picked
     list(RicardoAdapter().search(q))
     assert captured["category"] == expected  # None -> all categories
+
+
+def test_ai_gets_the_listings_facts_without_ricardos_page_clutter():
+    menu = [{"id": i, "name": f"Category {i}"} for i in range(200)]
+    text = listing_from_api_node({
+        "id": "1", "title": "iMac 27", "description": "8 GB RAM", "seller_rating_score": 98.1,
+        "attributes": {"pc_brand": "Apple"}, "images": ["https://img/1/t_1800x1350/imac"],
+        "article_createTime": "2026-12-12T07:59:00Z", "article_rootCategories": menu,
+        "article_category": {"name": "PCs", "parent": {"name": "Computer", "children": menu}},
+        "article_description": {"html": "<p>8 GB RAM</p>"}, "article_images": [{"url": "https://img/1"}],
+        "article_productType": {"key": "pc", "attributes": [{"key": "pc_brand"}]}, "article_new": "kept",
+    }).as_key_value_text
+    for fact in ("seller_rating_score: 98.1", "attributes.pc_brand: Apple", "article_createTime: 2026-12-12",
+                 "article_category.name: PCs", "article_category.parent.name: Computer",
+                 "article_productType.key: pc", "article_new: kept"):
+        assert fact in text
+    for clutter in ("Category 7", "<p>", "https://img"):
+        assert clutter not in text
